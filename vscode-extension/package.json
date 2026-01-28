@@ -25,6 +25,7 @@
     "views": {
       "prompt-copilot-sidebar": [
         {
+          "type": "webview",
           "id": "prompt-copilot-list",
           "name": "My Prompts",
           "icon": "resources/icon-dark.svg"

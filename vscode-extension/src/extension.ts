@@ -1,17 +1,25 @@
 import * as vscode from 'vscode';
-import { PromptTreeProvider } from './sidebar';
+import { SidebarProvider } from './WebviewSidebar';
 import { Prompt } from './api';
 
 export function activate(context: vscode.ExtensionContext) {
     console.log('Congratulations, your extension "prompt-copilot" is now active!');
 
-    const promptTreeProvider = new PromptTreeProvider();
-    vscode.window.registerTreeDataProvider('prompt-copilot-list', promptTreeProvider);
+    const sidebarProvider = new SidebarProvider(context.extensionUri);
 
-    // Command: Refresh
-    let refreshCommand = vscode.commands.registerCommand('prompt-copilot.refresh', () => {
-        promptTreeProvider.refresh();
-    });
+	context.subscriptions.push(
+		vscode.window.registerWebviewViewProvider(
+			"prompt-copilot-list",
+			sidebarProvider
+		)
+	);
+
+    // Register refresh command
+    context.subscriptions.push(
+        vscode.commands.registerCommand('prompt-copilot.refresh', () => {
+            sidebarProvider.refresh();
+        })
+    );
 
     // Command: Insert Prompt
     let insertCommand = vscode.commands.registerCommand('prompt-copilot.insert', async (prompt: Prompt) => {
@@ -66,7 +74,7 @@ export function activate(context: vscode.ExtensionContext) {
         vscode.commands.executeCommand('workbench.action.openSettings', 'promptCopilot.apiUrl');
     });
 
-    context.subscriptions.push(refreshCommand, insertCommand, configureCommand);
+    context.subscriptions.push(insertCommand, configureCommand);
 }
 
 export function deactivate() {}
