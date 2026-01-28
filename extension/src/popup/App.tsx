@@ -6,8 +6,9 @@ import { SyncStatus } from './components/SyncStatus';
 import { fetchPrompts, insertPromptIntoPage, trackUsage } from '../lib/api';
 import type { Prompt } from '../types';
 import { Toaster, toast } from 'sonner';
-import { Loader2, Plus, Search } from 'lucide-react';
+import { Loader2, Plus, Search, Moon, Sun } from 'lucide-react';
 import { cn } from '../lib/utils';
+import { getStorage, setStorage, STORAGE_KEYS } from '../lib/storage';
 
 export default function App() {
   const [search, setSearch] = useState('');
@@ -16,7 +17,29 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [showSaveModal, setShowSaveModal] = useState(false);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [theme, setTheme] = useState<'dark' | 'light'>('dark');
+
+  // Load theme from storage
+  useEffect(() => {
+    getStorage<'dark' | 'light'>(STORAGE_KEYS.THEME).then((savedTheme) => {
+      if (savedTheme) setTheme(savedTheme);
+    });
+  }, []);
+
+  // Apply theme
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    setStorage(STORAGE_KEYS.THEME, theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
 
   // Fetch prompts on search change
   useEffect(() => {
@@ -76,24 +99,35 @@ export default function App() {
   }, [prompts, selectedIndex, handleInsert, showSaveModal]);
 
   return (
-    <div className="flex flex-col w-[400px] h-[500px] bg-background text-foreground overflow-hidden font-sans">
-      <Toaster position="bottom-center" />
+    <div className="flex flex-col w-[400px] h-[500px] bg-background text-foreground overflow-hidden font-sans transition-colors duration-300">
+      <Toaster position="bottom-center" theme={theme} />
       
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-10">
+      <div className="flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-10 transition-colors duration-300">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 shadow-lg glow-primary text-lg">
             📋
           </div>
           <h1 className="text-base font-bold tracking-tight">Prompt Copilot</h1>
         </div>
-        <button 
-          className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary-500/10 hover:bg-primary-500/20 text-primary-500 transition-colors duration-200"
-          onClick={() => setShowSaveModal(true)}
-          title="Save new prompt"
-        >
-          <Plus className="w-5 h-5" />
-        </button>
+        
+        <div className="flex items-center gap-2">
+           <button 
+            className="flex items-center justify-center w-8 h-8 rounded-lg hover:bg-muted text-muted-foreground hover:text-foreground transition-colors duration-200"
+            onClick={toggleTheme}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+          >
+            {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </button>
+          
+          <button 
+            className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary-500/10 hover:bg-primary-500/20 text-primary-500 transition-colors duration-200"
+            onClick={() => setShowSaveModal(true)}
+            title="Save new prompt"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
       </div>
 
       {/* Search */}
