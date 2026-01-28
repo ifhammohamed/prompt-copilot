@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { toast } from "sonner";
 
 export default function SignupPage() {
   const [name, setName] = useState("");
@@ -42,6 +43,7 @@ export default function SignupPage() {
       const data = await response.json();
 
       if (!response.ok) {
+        toast.error(data.error || "Registration failed");
         setError(data.error || "Registration failed");
         return;
       }
@@ -54,11 +56,14 @@ export default function SignupPage() {
       });
 
       if (result?.error) {
+        toast.success("Registration successful. Please sign in.");
         setError("Registration successful. Please sign in.");
       } else {
+        toast.success("Welcome to Prompt Copilot!");
         window.location.href = "/dashboard";
       }
     } catch {
+      toast.error("An error occurred. Please try again.");
       setError("An error occurred. Please try again.");
     } finally {
       setIsLoading(false);

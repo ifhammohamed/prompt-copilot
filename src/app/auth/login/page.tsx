@@ -6,6 +6,7 @@ import { signIn } from "next-auth/react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { toast } from "sonner";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -26,11 +27,14 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
+        toast.error("Invalid email or password");
         setError("Invalid email or password");
       } else {
+        toast.success("Signed in successfully");
         window.location.href = "/dashboard";
       }
     } catch {
+      toast.error("An error occurred. Please try again.");
       setError("An error occurred. Please try again.");
     } finally {
       setIsLoading(false);
