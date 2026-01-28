@@ -4,31 +4,59 @@
 
 /* ==========================================
    CSS VARIABLES - Design Tokens
-   Based on UI_UX_DESIGN.md specifications
+   Professional Sky/Cyan Theme
    ========================================== */
 
 :root {
   /* Colors - Light Theme */
   --background: 0 0% 100%;
-  --foreground: 240 10% 3.9%;
+  --foreground: 222 47% 11%;
+  
   --card: 0 0% 100%;
-  --card-foreground: 240 10% 3.9%;
+  --card-foreground: 222 47% 11%;
+  
   --popover: 0 0% 100%;
-  --popover-foreground: 240 10% 3.9%;
-  --primary: 238 84% 67%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 4.8% 95.9%;
-  --secondary-foreground: 240 5.9% 10%;
-  --muted: 240 4.8% 95.9%;
-  --muted-foreground: 240 3.8% 46.1%;
-  --accent: 240 4.8% 95.9%;
-  --accent-foreground: 240 5.9% 10%;
-  --destructive: 0 84.2% 60.2%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 5.9% 90%;
-  --input: 240 5.9% 90%;
-  --ring: 238 84% 67%;
+  --popover-foreground: 222 47% 11%;
+  
+  /* Primary - Sky Blue */
+  --primary: 199 89% 48%;
+  --primary-foreground: 210 40% 98%;
+  
+  /* Secondary - Neutral Gray */
+  --secondary: 210 40% 96%;
+  --secondary-foreground: 222 47% 11%;
+  
+  /* Muted - Light Gray */
+  --muted: 210 40% 98%;
+  --muted-foreground: 215 16% 47%;
+  
+  /* Accent - Orange */
+  --accent: 24 95% 53%;
+  --accent-foreground: 0 0% 100%;
+  
+  /* Success - Green */
+  --success: 142 71% 45%;
+  --success-foreground: 0 0% 100%;
+  
+  /* Warning - Amber */
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+  
+  /* Destructive - Red */
+  --destructive: 0 84% 60%;
+  --destructive-foreground: 0 0% 100%;
+  
+  --border: 214 32% 91%;
+  --input: 214 32% 91%;
+  --ring: 199 89% 48%;
   --radius: 0.5rem;
+
+  /* Chart Colors - Diverse Palette */
+  --chart-1: 199 89% 48%;  /* Sky blue */
+  --chart-2: 142 71% 45%;  /* Green */
+  --chart-3: 24 95% 53%;   /* Orange */
+  --chart-4: 38 92% 50%;   /* Amber */
+  --chart-5: 0 84% 60%;    /* Red */
 
   /* Typography */
   --font-sans: "Inter", system-ui, -apple-system, sans-serif;
@@ -53,25 +81,53 @@
 
 .dark {
   /* Colors - Dark Theme */
-  --background: 240 10% 3.9%;
-  --foreground: 0 0% 98%;
-  --card: 240 10% 5%;
-  --card-foreground: 0 0% 98%;
-  --popover: 240 10% 5%;
-  --popover-foreground: 0 0% 98%;
-  --primary: 238 84% 67%;
-  --primary-foreground: 0 0% 98%;
-  --secondary: 240 3.7% 15.9%;
-  --secondary-foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --accent: 240 3.7% 15.9%;
-  --accent-foreground: 0 0% 98%;
-  --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
-  --ring: 238 84% 67%;
+  --background: 222 47% 11%;
+  --foreground: 210 40% 98%;
+  
+  --card: 217 33% 17%;
+  --card-foreground: 210 40% 98%;
+  
+  --popover: 217 33% 17%;
+  --popover-foreground: 210 40% 98%;
+  
+  /* Primary - Brighter Sky for Dark Mode */
+  --primary: 199 89% 60%;
+  --primary-foreground: 222 47% 11%;
+  
+  /* Secondary - Dark Gray */
+  --secondary: 215 25% 27%;
+  --secondary-foreground: 210 40% 98%;
+  
+  /* Muted - Medium Gray */
+  --muted: 215 25% 27%;
+  --muted-foreground: 215 20% 65%;
+  
+  /* Accent - Orange (same brightness) */
+  --accent: 24 95% 53%;
+  --accent-foreground: 0 0% 100%;
+  
+  /* Success - Green */
+  --success: 142 71% 45%;
+  --success-foreground: 0 0% 100%;
+  
+  /* Warning - Amber */
+  --warning: 38 92% 50%;
+  --warning-foreground: 0 0% 100%;
+  
+  /* Destructive - Red (darker for dark mode) */
+  --destructive: 0 63% 31%;
+  --destructive-foreground: 210 40% 98%;
+  
+  --border: 215 25% 27%;
+  --input: 215 25% 27%;
+  --ring: 199 89% 60%;
+
+  /* Chart Colors - Adjusted for Dark Mode */
+  --chart-1: 199 89% 60%;  /* Brighter sky */
+  --chart-2: 142 69% 58%;  /* Brighter green */
+  --chart-3: 24 95% 63%;   /* Brighter orange */
+  --chart-4: 38 92% 60%;   /* Brighter amber */
+  --chart-5: 0 72% 51%;    /* Adjusted red */
 }
 
 /* ==========================================
@@ -101,26 +157,24 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.1);
 }
 
+.dark .glass {
+  background: rgba(30, 41, 59, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
 /* ==========================================
-   CUSTOM SCROLLBAR
+   CUSTOM SCROLLBAR (HIDDEN)
    ========================================== */
 
+/* Hide scrollbar for Chrome, Safari and Opera */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  display: none;
 }
 
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.3);
-  border-radius: 4px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.5);
+/* Hide scrollbar for IE, Edge and Firefox */
+* {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }
 
 /* ==========================================
@@ -135,35 +189,62 @@ body {
   @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
 }
 
-/* Glow effect for focus states */
-.glow-primary {
-  box-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
-}
-
-.glow-primary-strong {
-  box-shadow: 0 0 40px rgba(99, 102, 241, 0.5);
-}
-
-/* ==========================================
-   LOADING SKELETON
-   ========================================== */
-
-.skeleton {
-  background: linear-gradient(
-    90deg,
-    hsl(var(--muted)) 0%,
-    hsl(var(--muted-foreground) / 0.1) 50%,
-    hsl(var(--muted)) 100%
-  );
-  background-size: 2000px 100%;
-  animation: shimmer 2s infinite linear;
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -1000px 0;
+@layer base {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), select {
+    @apply h-8 text-sm py-1 px-3;
   }
-  100% {
-    background-position: 1000px 0;
+}
+
+@layer components {
+  /* Primary Button (Create, Save, Update) */
+  .btn-primary {
+    @apply h-8 px-4 text-xs font-medium bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+    @apply transition-colors duration-200;
+  }
+
+  /* Success Button (Confirm, Submit) */
+  .btn-success {
+    @apply h-8 px-4 text-xs font-medium bg-success-500 text-white hover:bg-success-600 active:bg-success-700;
+    @apply focus:outline-none focus:ring-2 focus:ring-success-500 focus:ring-offset-2;
+  }
+
+  /* Destructive Button (Delete, Remove) */
+  .btn-destructive {
+    @apply h-8 px-4 text-xs font-medium bg-destructive-500 text-white hover:bg-destructive-600 active:bg-destructive-700;
+    @apply focus:outline-none focus:ring-2 focus:ring-destructive-500 focus:ring-offset-2;
+  }
+
+  /* Warning Button (Cancel, Discard) */
+  .btn-warning {
+    @apply h-8 px-4 text-xs font-medium bg-warning-500 text-white hover:bg-warning-600 active:bg-warning-700;
+    @apply focus:outline-none focus:ring-2 focus:ring-warning-500 focus:ring-offset-2;
+  }
+
+  /* Secondary Button (Cancel, Back) */
+  .btn-secondary {
+    @apply h-8 px-4 text-xs font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  }
+
+  /* Ghost Button (Subtle actions) */
+  .btn-ghost {
+    @apply h-8 px-4 text-xs font-medium bg-transparent hover:bg-muted text-foreground;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  }
+
+  /* Outline Button (Alternative actions) */
+  .btn-outline {
+    @apply border border-border bg-transparent hover:bg-muted text-foreground;
+    @apply focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }

@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/copy-button";
+import { IconArrowLeft, IconLightbulb } from "@/components/icons/animated-icons";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 interface Category {
   id: string;
@@ -69,9 +72,11 @@ export default function NewPromptPage() {
         throw new Error(data.error || "Failed to create prompt");
       }
 
+      toast.success("Prompt created successfully");
       router.push("/dashboard/prompts");
       router.refresh();
     } catch (err: any) {
+      toast.error(err.message || "Failed to create prompt");
       setError(err.message);
     } finally {
       setIsLoading(false);
@@ -79,12 +84,12 @@ export default function NewPromptPage() {
   };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
       {/* Page Header */}
       <div className="flex items-center gap-4">
         <Link href="/dashboard/prompts">
           <Button variant="ghost" size="icon">
-            ←
+            <IconArrowLeft className="h-4 w-4" />
           </Button>
         </Link>
         <div>
@@ -210,12 +215,16 @@ You can use variables like {{variable_name}} for dynamic content."
       {/* Tips */}
       <Card className="border-primary-500/20 bg-primary-500/5">
         <CardContent className="flex gap-4 p-4">
-          <span className="text-2xl">💡</span>
+          <span className="text-2xl"><IconLightbulb className="h-6 w-6" /></span>
           <div>
             <h3 className="font-medium">Pro Tips</h3>
             <ul className="mt-1 text-sm text-muted-foreground">
               <li>• Be specific and clear in your prompt instructions</li>
-              <li>• Use variables for reusable templates</li>
+              <li className="flex items-center gap-2">
+                <span>• Use variables:</span>
+                <code className="rounded bg-muted px-1 py-0.5 text-xs">{"{{name}}"}</code>
+                <CopyButton value="{{name}}" className="h-4 w-4" />
+              </li>
               <li>• Add relevant tags for easy searching</li>
             </ul>
           </div>

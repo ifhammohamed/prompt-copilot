@@ -5,7 +5,11 @@ import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/copy-button";
+import { IconArrowLeft, IconLightbulb, IconTrash } from "@/components/icons/animated-icons";
 import { Input } from "@/components/ui/input";
+import { AlertModal } from "@/components/modals/alert-modal";
+import { toast } from "sonner";
 
 interface Category {
   id: string;
@@ -90,19 +94,23 @@ export default function EditPromptPage() {
         throw new Error(data.error || "Failed to update prompt");
       }
 
+      toast.success("Prompt updated successfully");
       router.push("/dashboard/prompts");
       router.refresh();
     } catch (err: any) {
+      toast.error(err.message || "Failed to update prompt");
       setError(err.message);
     } finally {
       setIsSaving(false);
     }
   };
 
-  const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this prompt?")) return;
-    
-    setIsSaving(true);
+  // Delete State
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+
+  const confirmDelete = async () => {
+    setIsDeleting(true);
     try {
       const response = await fetch(`/api/prompts/${id}`, {
         method: "DELETE",
@@ -112,11 +120,14 @@ export default function EditPromptPage() {
         throw new Error("Failed to delete prompt");
       }
 
+      toast.success("Prompt deleted successfully");
       router.push("/dashboard/prompts");
       router.refresh();
     } catch (err: any) {
+      toast.error(err.message || "Failed to delete prompt");
       setError(err.message);
-      setIsSaving(false);
+      setIsDeleting(false);
+      setShowDeleteDialog(false);
     }
   };
 
@@ -129,13 +140,22 @@ export default function EditPromptPage() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="space-y-6">
+       <AlertModal 
+        isOpen={showDeleteDialog} 
+        onClose={() => setShowDeleteDialog(false)}
+        onConfirm={confirmDelete}
+        loading={isDeleting}
+        title="Delete Prompt?"
+        description="Are you sure you want to delete this prompt? This action cannot be undone."
+      />
+
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
           <Link href="/dashboard/prompts">
             <Button variant="ghost" size="icon">
-              ←
+              <IconArrowLeft className="h-4 w-4" />
             </Button>
           </Link>
           <div>
@@ -145,8 +165,8 @@ export default function EditPromptPage() {
             </p>
           </div>
         </div>
-        <Button variant="destructive" size="sm" onClick={handleDelete} disabled={isSaving}>
-          🗑️ Delete
+        <Button variant="destructive" size="sm" onClick={() => setShowDeleteDialog(true)} disabled={isSaving} className="gap-2">
+          <IconTrash className="h-4 w-4" /> Delete
         </Button>
       </div>
 
@@ -256,6 +276,25 @@ export default function EditPromptPage() {
           </Button>
         </div>
       </form>
+
+      {/* Tips */}
+      <Card className="border-primary-500/20 bg-primary-500/5">
+        <CardContent className="flex gap-4 p-4">
+          <span className="text-2xl"><IconLightbulb className="h-6 w-6" /></span>
+          <div>
+            <h3 className="font-medium">Pro Tips</h3>
+            <ul className="mt-1 text-sm text-muted-foreground">
+              <li>• Be specific and clear in your prompt instructions</li>
+              <li className="flex items-center gap-2">
+                <span>• Use variables:</span>
+                <code className="rounded bg-muted px-1 py-0.5 text-xs">{"{{name}}"}</code>
+                <CopyButton value="{{name}}" className="h-4 w-4" />
+              </li>
+              <li>• Add relevant tags for easy searching</li>
+            </ul>
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

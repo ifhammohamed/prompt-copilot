@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/copy-button";
 import { Input } from "@/components/ui/input";
+
+import { toast } from "sonner";
 
 interface UserProfile {
   id: string;
@@ -18,7 +21,6 @@ export default function SettingsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Form state
   const [name, setName] = useState("");
@@ -72,24 +74,20 @@ export default function SettingsPage() {
       if (response.ok) {
         const data = await response.json();
         setApiKey(data.apiKey);
-        setMessage({ type: "success", text: "API Key regenerated!" });
+        toast.success("API Key regenerated!");
       }
     } catch (err) {
-      setMessage({ type: "error", text: "Failed to regenerate API key" });
+      toast.error("Failed to regenerate API key");
     } finally {
       setIsRegenerating(false);
     }
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    alert("Copied to clipboard!");
-  };
+
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
-    setMessage(null);
 
     try {
       const response = await fetch("/api/user/settings", {
@@ -105,13 +103,13 @@ export default function SettingsPage() {
       });
 
       if (response.ok) {
-        setMessage({ type: "success", text: "Settings saved successfully!" });
+        toast.success("Settings saved successfully!");
       } else {
         const data = await response.json();
         throw new Error(data.error || "Failed to save settings");
       }
     } catch (err: any) {
-      setMessage({ type: "error", text: err.message });
+      toast.error(err.message || "Failed to save settings");
     } finally {
       setIsSaving(false);
     }
@@ -126,7 +124,7 @@ export default function SettingsPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6">
+    <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
         <p className="text-muted-foreground">
@@ -239,7 +237,7 @@ export default function SettingsPage() {
                     readOnly 
                     className="font-mono text-xs bg-muted/50" 
                   />
-                  <Button variant="outline" size="sm" onClick={() => copyToClipboard(apiKey)}>Copy</Button>
+                  <CopyButton value={apiKey} variant="outline" size="icon" />
                   <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={handleRegenerateKey} disabled={isRegenerating}>
                     {isRegenerating ? "Regenerating..." : "Regenerate"}
                   </Button>
@@ -280,11 +278,8 @@ export default function SettingsPage() {
         {/* Save Footer */}
         <div className="flex items-center justify-between rounded-lg border bg-card p-4 shadow-sm">
           <div>
-            {message && (
-              <p className={`text-sm ${message.type === "success" ? "text-green-500" : "text-red-500"}`}>
-                {message.type === "success" ? "✅" : "❌"} {message.text}
-              </p>
-            )}
+          <div>
+          </div>
           </div>
           <div className="flex gap-3">
             <Button variant="outline" size="sm" onClick={() => window.location.reload()}>Discard</Button>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconFileText } from "@/components/icons/animated-icons";
 
 export default function Home() {
   return (
@@ -8,7 +9,7 @@ export default function Home() {
         {/* Logo/Icon */}
         <div className="mb-8 flex justify-center">
           <div className="flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-primary-500 to-accent-500 text-4xl shadow-lg glow-primary">
-            📋
+            <IconFileText className="h-10 w-10 text-white" />
           </div>
         </div>
 

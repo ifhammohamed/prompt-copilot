@@ -4,6 +4,17 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/copy-button";
+import { 
+  IconFileText, 
+  IconFolder, 
+  IconChart, 
+  IconStar, 
+  IconPlus, 
+  IconDownload, 
+  IconUpload, 
+  IconSettings
+} from "@/components/icons/animated-icons";
 
 interface DashboardData {
   stats: {
@@ -36,17 +47,17 @@ export default function DashboardPage() {
   }, []);
 
   const stats = [
-    { title: "Total Prompts", value: data?.stats.totalPrompts ?? 0, icon: "📝", label: "Saved Prompts" },
-    { title: "Categories", value: data?.stats.totalCategories ?? 0, icon: "📁", label: "Organized" },
-    { title: "Weekly Usage", value: data?.stats.usageThisWeek ?? 0, icon: "📊", label: "Uses This Week" },
-    { title: "Favorites", value: data?.stats.totalFavorites ?? 0, icon: "⭐", label: "Starred" },
+    { title: "Total Prompts", value: data?.stats.totalPrompts ?? 0, icon: <IconFileText className="h-6 w-6" />, label: "Saved Prompts" },
+    { title: "Categories", value: data?.stats.totalCategories ?? 0, icon: <IconFolder className="h-6 w-6" />, label: "Organized" },
+    { title: "Weekly Usage", value: data?.stats.usageThisWeek ?? 0, icon: <IconChart className="h-6 w-6" />, label: "Uses This Week" },
+    { title: "Favorites", value: data?.stats.totalFavorites ?? 0, icon: <IconStar className="h-6 w-6" />, label: "Starred" },
   ];
 
   const quickActions = [
-    { title: "New Prompt", href: "/dashboard/prompts/new", icon: "➕" },
-    { title: "Import", href: "/dashboard/import", icon: "📥" },
-    { title: "Export", href: "/dashboard/export", icon: "📤" },
-    { title: "Settings", href: "/dashboard/settings", icon: "⚙️" },
+    { title: "New Prompt", href: "/dashboard/prompts/new", icon: <IconPlus className="h-6 w-6" /> },
+    { title: "Import", href: "/dashboard/import", icon: <IconDownload className="h-6 w-6" /> },
+    { title: "Export", href: "/dashboard/export", icon: <IconUpload className="h-6 w-6" /> },
+    { title: "Settings", href: "/dashboard/settings", icon: <IconSettings className="h-6 w-6" /> },
   ];
 
   if (loading) {
@@ -58,7 +69,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -68,8 +79,8 @@ export default function DashboardPage() {
           </p>
         </div>
         <Link href="/dashboard/prompts/new">
-          <Button>
-            <span>➕</span> New Prompt
+          <Button className="gap-2">
+            <IconPlus className="h-4 w-4" /> New Prompt
           </Button>
         </Link>
       </div>
@@ -143,7 +154,10 @@ export default function DashboardPage() {
                         </span>
                       )}
                     </div>
-                    <span>Used {prompt.usageCount} times</span>
+                    <div className="flex items-center gap-2">
+                      <span>Used {prompt.usageCount} times</span>
+                      <CopyButton value={prompt.content} />
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -152,7 +166,7 @@ export default function DashboardPage() {
         ) : (
           <Card>
             <CardContent className="flex flex-col items-center justify-center py-12">
-              <span className="mb-4 text-5xl">📝</span>
+              <span className="mb-4 text-5xl opacity-20"><IconFileText className="h-16 w-16" /></span>
               <p className="mb-2 text-lg font-medium">No prompts yet</p>
               <p className="mb-4 text-sm text-muted-foreground">
                 Create your first prompt to get started

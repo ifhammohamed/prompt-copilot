@@ -4,7 +4,22 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { CopyButton } from "@/components/copy-button";
+import { 
+  IconPlus, 
+  IconSearch, 
+  IconSettings, 
+  IconPencil, 
+  IconTrash, 
+  IconStar, 
+  IconDownload,
+  IconFileText,
+  IconTag,
+  IconSort
+} from "@/components/icons/animated-icons";
 import { Input } from "@/components/ui/input";
+import { AlertModal } from "@/components/modals/alert-modal";
+import { toast } from "sonner";
 
 interface Prompt {
   id: string;
@@ -69,8 +84,46 @@ export default function PromptsPage() {
     return () => clearTimeout(timer);
   }, [search, selectedCategory]);
 
+  // Delete State
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const confirmDelete = async () => {
+    if (!deleteId) return;
+    
+    setIsDeleting(true);
+    try {
+      const response = await fetch(`/api/prompts/${deleteId}`, {
+        method: "DELETE",
+      });
+
+      if (response.ok) {
+        toast.success("Prompt deleted successfully");
+        setPrompts(prompts.filter(p => p.id !== deleteId));
+        setDeleteId(null);
+      } else {
+         toast.error("Failed to delete prompt");
+        // const data = await response.json();
+      }
+    } catch (err) {
+      console.error("Delete failed", err);
+      toast.error("An unexpected error occurred");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
+       <AlertModal 
+        isOpen={!!deleteId} 
+        onClose={() => setDeleteId(null)}
+        onConfirm={confirmDelete}
+        loading={isDeleting}
+        title="Delete Prompt?"
+        description="This action cannot be undone. This prompt will be permanently removed from your library."
+      />
+
       {/* Page Header */}
       <div className="flex items-center justify-between">
         <div>
@@ -80,8 +133,8 @@ export default function PromptsPage() {
           </p>
         </div>
         <Link href="/dashboard/prompts/new">
-          <Button>
-            <span>➕</span> New Prompt
+          <Button className="gap-2">
+            <IconPlus className="h-4 w-4" /> New Prompt
           </Button>
         </Link>
       </div>
@@ -89,13 +142,13 @@ export default function PromptsPage() {
       {/* Search and Filter Bar */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <div className="relative flex-1">
-          <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
-            🔍
-          </span>
+          {/* <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-muted-foreground">
+            <IconSearch className="h-4 w-4" />
+          </span> */}
           <Input
             type="search"
             placeholder="Search prompts..."
-            className="pl-10"
+            className="pl-12 h-8 text-sm"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -106,16 +159,16 @@ export default function PromptsPage() {
               variant="ghost" 
               size="sm" 
               onClick={() => setSelectedCategory(null)}
-              className="text-xs"
+              className="text-xs h-8"
             >
               Clear Filter ✕
             </Button>
           )}
-          <Button variant="outline" size="sm">
-            <span className="mr-2">🏷️</span> Tags
+          <Button variant="outline" size="sm" className="gap-2 h-8">
+            <IconTag className="h-4 w-4" /> Tags
           </Button>
-          <Button variant="outline" size="sm">
-            <span className="mr-2">↕️</span> Sort
+          <Button variant="outline" size="sm" className="gap-2 h-8">
+            <IconSort className="h-4 w-4" /> Sort
           </Button>
         </div>
       </div>
@@ -139,10 +192,18 @@ export default function PromptsPage() {
                 </CardTitle>
                 <div className="flex gap-1 opacity-0 transition-opacity group-hover:opacity-100">
                   <Link href={`/dashboard/prompts/${prompt.id}/edit`}>
-                    <Button variant="ghost" size="icon" className="h-7 w-7">
-                      ✏️
+                    <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-transparent hover:text-primary-500">
+                      <IconPencil className="h-4 w-4" />
                     </Button>
                   </Link>
+                   <Button 
+                        variant="ghost" 
+                        size="icon" 
+                        className="h-8 w-8 text-muted-foreground hover:bg-transparent hover:text-red-500"
+                        onClick={() => setDeleteId(prompt.id)}
+                      >
+                        <IconTrash className="h-4 w-4" />
+                      </Button>
                 </div>
               </CardHeader>
               <CardContent>
@@ -168,8 +229,11 @@ export default function PromptsPage() {
                   ))}
                 </div>
                 <div className="mt-4 flex items-center justify-between text-[10px] text-muted-foreground italic">
-                  <span>Used {prompt.usageCount} times</span>
                   <span>Updated {new Date(prompt.updatedAt).toLocaleDateString()}</span>
+                  <div className="flex items-center gap-2">
+                    <span>Used {prompt.usageCount} times</span>
+                    <CopyButton value={prompt.content} className="h-6 w-6" />
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -178,7 +242,7 @@ export default function PromptsPage() {
       ) : (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16">
-            <span className="mb-4 text-6xl">📝</span>
+            <span className="mb-4 text-6xl opacity-20"><IconFileText className="h-20 w-20" /></span>
             <h2 className="mb-2 text-xl font-semibold">
               {search || selectedCategory ? "No prompts found" : "No prompts yet"}
             </h2>
@@ -190,10 +254,10 @@ export default function PromptsPage() {
             {!search && !selectedCategory && (
               <div className="flex gap-3">
                 <Link href="/dashboard/prompts/new">
-                  <Button>Create Prompt</Button>
+                  <Button className="gap-2"><IconPlus className="h-4 w-4" /> Create Prompt</Button>
                 </Link>
-                <Button variant="outline">
-                  <span className="mr-2">📥</span> Import
+                <Button variant="outline" className="gap-2">
+                  <IconDownload className="h-4 w-4" /> Import
                 </Button>
               </div>
             )}
@@ -220,8 +284,9 @@ export default function PromptsPage() {
                 <span
                   className="flex h-10 w-10 items-center justify-center rounded-lg text-xl text-white"
                   style={{ 
-                    backgroundColor: category.color || "#3b82f6",
-                    backgroundImage: `linear-gradient(135deg, ${category.color} 0%, ${category.color}dd 100%)`
+                    backgroundColor: (category.color || "#3b82f6") + "15",
+                    color: category.color || "#3b82f6",
+                    border: `1px solid ${(category.color || "#3b82f6")}30`
                   }}
                 >
                   {category.icon}

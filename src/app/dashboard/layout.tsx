@@ -1,5 +1,5 @@
-import { Sidebar } from "@/components/layout/sidebar";
-import { Header } from "@/components/layout/header";
+import { SidebarProvider } from "@/components/layout/sidebar-provider";
+import { DashboardShell } from "@/components/layout/dashboard-shell";
 
 export default function DashboardLayout({
   children,
@@ -7,20 +7,10 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen bg-background">
-      {/* Sidebar */}
-      <Sidebar />
-
-      {/* Main content area */}
-      <div className="flex flex-1 flex-col pl-64">
-        {/* Header */}
-        <Header />
-
-        {/* Page content */}
-        <main className="flex-1 p-6">
-          <div className="mx-auto max-w-7xl animate-fade-in">{children}</div>
-        </main>
-      </div>
-    </div>
+    <SidebarProvider>
+      <DashboardShell>
+        {children}
+      </DashboardShell>
+    </SidebarProvider>
   );
 }
