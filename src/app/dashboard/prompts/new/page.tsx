@@ -1,0 +1,226 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+interface Category {
+  id: string;
+  name: string;
+  icon?: string;
+  color?: string;
+}
+
+export default function NewPromptPage() {
+  const router = useRouter();
+  const [title, setTitle] = useState("");
+  const [content, setContent] = useState("");
+  const [categoryId, setCategoryId] = useState("");
+  const [tags, setTags] = useState("");
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    // Fetch categories for the selector
+    async function getCategories() {
+      try {
+        const response = await fetch("/api/categories");
+        if (response.ok) {
+          const data = await response.json();
+          setCategories(data);
+        }
+      } catch (err) {
+        console.error("Failed to fetch categories", err);
+      }
+    }
+    getCategories();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    setError(null);
+
+    const tagList = tags
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter((tag) => tag !== "");
+
+    try {
+      const response = await fetch("/api/prompts", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          title,
+          content,
+          categoryId: categoryId || null,
+          tags: tagList,
+        }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || "Failed to create prompt");
+      }
+
+      router.push("/dashboard/prompts");
+      router.refresh();
+    } catch (err: any) {
+      setError(err.message);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-6">
+      {/* Page Header */}
+      <div className="flex items-center gap-4">
+        <Link href="/dashboard/prompts">
+          <Button variant="ghost" size="icon">
+            ←
+          </Button>
+        </Link>
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight">New Prompt</h1>
+          <p className="text-muted-foreground">
+            Create a new prompt for your library
+          </p>
+        </div>
+      </div>
+
+      {/* Prompt Form */}
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Prompt Details</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {/* Error Message */}
+            {error && (
+              <div className="rounded-md bg-red-500/10 p-3 text-sm text-red-500 border border-red-500/20">
+                {error}
+              </div>
+            )}
+
+            {/* Title */}
+            <div className="space-y-2">
+              <label
+                htmlFor="title"
+                className="text-sm font-medium leading-none"
+              >
+                Title <span className="text-red-500">*</span>
+              </label>
+              <Input
+                id="title"
+                placeholder="e.g., React Component Generator"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+            </div>
+
+            {/* Content */}
+            <div className="space-y-2">
+              <label
+                htmlFor="content"
+                className="text-sm font-medium leading-none"
+              >
+                Prompt Content <span className="text-red-500">*</span>
+              </label>
+              <textarea
+                id="content"
+                className="flex min-h-[200px] w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 font-mono"
+                placeholder="Enter your prompt content here...
+
+You can use variables like {{variable_name}} for dynamic content."
+                value={content}
+                onChange={(e) => setContent(e.target.value)}
+                required
+                disabled={isLoading}
+              />
+              <p className="text-xs text-muted-foreground">
+                Use {"{{variable_name}}"} syntax for dynamic variables
+              </p>
+            </div>
+
+            {/* Category */}
+            <div className="space-y-2">
+              <label
+                htmlFor="category"
+                className="text-sm font-medium leading-none"
+              >
+                Category
+              </label>
+              <select
+                id="category"
+                className="flex h-10 w-full rounded-md border border-border bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                disabled={isLoading}
+              >
+                <option value="">Select a category</option>
+                {categories.map((cat) => (
+                  <option key={cat.id} value={cat.id}>
+                    {cat.icon} {cat.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Tags */}
+            <div className="space-y-2">
+              <label
+                htmlFor="tags"
+                className="text-sm font-medium leading-none"
+              >
+                Tags
+              </label>
+              <Input
+                id="tags"
+                placeholder="e.g., react, typescript, frontend (comma separated)"
+                value={tags}
+                onChange={(e) => setTags(e.target.value)}
+                disabled={isLoading}
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Actions */}
+        <div className="flex justify-end gap-3">
+          <Link href="/dashboard/prompts">
+            <Button type="button" variant="outline" disabled={isLoading}>
+              Cancel
+            </Button>
+          </Link>
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? "Creating..." : "Create Prompt"}
+          </Button>
+        </div>
+      </form>
+
+      {/* Tips */}
+      <Card className="border-primary-500/20 bg-primary-500/5">
+        <CardContent className="flex gap-4 p-4">
+          <span className="text-2xl">💡</span>
+          <div>
+            <h3 className="font-medium">Pro Tips</h3>
+            <ul className="mt-1 text-sm text-muted-foreground">
+              <li>• Be specific and clear in your prompt instructions</li>
+              <li>• Use variables for reusable templates</li>
+              <li>• Add relevant tags for easy searching</li>
+            </ul>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
