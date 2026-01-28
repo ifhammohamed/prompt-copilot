@@ -1,4 +1,3 @@
-import React from 'react';
 import { PromptItem } from './PromptItem';
 import type { Prompt } from '../../types';
 
@@ -11,7 +10,7 @@ interface PromptListProps {
 
 export function PromptList({ prompts, selectedIndex, onSelect, onHover }: PromptListProps) {
   return (
-    <div style={styles.list}>
+    <div className="flex flex-col gap-1 w-full relative">
       {prompts.map((prompt, index) => (
         <PromptItem
           key={prompt.id}
@@ -24,11 +23,3 @@ export function PromptList({ prompts, selectedIndex, onSelect, onHover }: Prompt
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  list: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '4px',
-  },
-};

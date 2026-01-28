@@ -5,6 +5,9 @@ import { SaveModal } from './components/SaveModal';
 import { SyncStatus } from './components/SyncStatus';
 import { fetchPrompts, insertPromptIntoPage, trackUsage } from '../lib/api';
 import type { Prompt } from '../types';
+import { Toaster, toast } from 'sonner';
+import { Loader2, Plus, Search } from 'lucide-react';
+import { cn } from '../lib/utils';
 
 export default function App() {
   const [search, setSearch] = useState('');
@@ -39,21 +42,18 @@ export default function App() {
   const handleInsert = useCallback(async (prompt: Prompt) => {
     try {
       await insertPromptIntoPage(prompt.content);
-      // Track usage in background
       trackUsage(prompt.id).catch(console.error);
-      window.close(); // Close popup after insertion
+      window.close();
     } catch (err) {
       console.error('Failed to insert prompt:', err);
-      // Copy to clipboard as fallback
       navigator.clipboard.writeText(prompt.content);
-      setError('Copied to clipboard (page insertion not available)');
+      toast.success('Copied to clipboard (Page unavailable)');
     }
   }, []);
 
   // Handle successful save
   const handleSaved = useCallback(() => {
-    setSuccessMessage('Prompt saved successfully!');
-    setTimeout(() => setSuccessMessage(null), 3000);
+    toast.success('Prompt saved successfully!');
     // Refresh prompts list
     setSearch(s => s + ' ');
     setTimeout(() => setSearch(s => s.trim()), 100);
@@ -76,51 +76,56 @@ export default function App() {
   }, [prompts, selectedIndex, handleInsert, showSaveModal]);
 
   return (
-    <div style={styles.container} onKeyDown={handleKeyDown}>
+    <div className="flex flex-col w-[400px] h-[500px] bg-background text-foreground overflow-hidden font-sans">
+      <Toaster position="bottom-center" />
+      
       {/* Header */}
-      <div style={styles.header}>
-        <div style={styles.headerLeft}>
-          <div style={styles.logo}>📋</div>
-          <h1 style={styles.title}>Prompt Copilot</h1>
+      <div className="flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-10">
+        <div className="flex items-center gap-3">
+          <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 shadow-lg glow-primary text-lg">
+            📋
+          </div>
+          <h1 className="text-base font-bold tracking-tight">Prompt Copilot</h1>
         </div>
         <button 
-          style={styles.addBtn}
+          className="flex items-center justify-center w-8 h-8 rounded-lg bg-primary-500/10 hover:bg-primary-500/20 text-primary-500 transition-colors duration-200"
           onClick={() => setShowSaveModal(true)}
           title="Save new prompt"
         >
-          ➕
+          <Plus className="w-5 h-5" />
         </button>
       </div>
 
       {/* Search */}
-      <SearchBar 
-        value={search} 
-        onChange={setSearch} 
-        placeholder="Search prompts..."
-      />
-
-      {/* Success Message */}
-      {successMessage && (
-        <div style={styles.success}>{successMessage}</div>
-      )}
-
-      {/* Error */}
-      {error && (
-        <div style={styles.error}>{error}</div>
-      )}
+      <div className="p-4 pb-2">
+        <SearchBar 
+          value={search} 
+          onChange={setSearch} 
+          placeholder="Search prompts..."
+        />
+      </div>
 
       {/* Content */}
-      <div style={styles.content}>
+      <div className="flex-1 overflow-y-auto px-4 py-2 custom-scrollbar">
         {loading ? (
-          <div style={styles.loading}>Loading...</div>
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
+            <Loader2 className="w-6 h-6 animate-spin text-primary-500" />
+            <span className="text-sm">Loading library...</span>
+          </div>
         ) : prompts.length === 0 ? (
-          <div style={styles.empty}>
-            <p>{search ? 'No prompts found' : 'Type to search prompts'}</p>
+          <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-4 p-8 text-center border-2 border-dashed border-border/50 rounded-xl m-2">
+            <div className="p-3 rounded-full bg-muted/50">
+              <Search className="w-6 h-6 text-muted-foreground" />
+            </div>
+            <div className="space-y-1">
+              <p className="font-medium text-foreground">{search ? 'No matches found' : 'Library is empty'}</p>
+              <p className="text-xs">{search ? 'Try a different keyword' : 'Start by creating your first prompt'}</p>
+            </div>
             <button 
-              style={styles.createBtn}
+              className="px-4 py-2 text-xs font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-all shadow-lg shadow-primary-500/20"
               onClick={() => setShowSaveModal(true)}
             >
-              ➕ Create New Prompt
+              Create New Prompt
             </button>
           </div>
         ) : (
@@ -134,10 +139,10 @@ export default function App() {
       </div>
 
       {/* Footer */}
-      <div style={styles.footer}>
-        <span style={styles.hint}>↑↓ Navigate</span>
-        <span style={styles.hint}>↵ Insert</span>
-        <span style={styles.hint}>Esc Close</span>
+      <div className="flex justify-center gap-4 p-3 border-t border-border bg-muted/30 text-[10px] text-muted-foreground font-medium">
+        <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 rounded bg-muted border border-border">↑↓</span> Navigate</span>
+        <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 rounded bg-muted border border-border">↵</span> Insert</span>
+        <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 rounded bg-muted border border-border">Esc</span> Close</span>
       </div>
 
       <SyncStatus />
@@ -151,104 +156,3 @@ export default function App() {
     </div>
   );
 }
-
-const styles: Record<string, React.CSSProperties> = {
-  container: {
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 100%)',
-  },
-  header: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    padding: '12px 16px',
-    borderBottom: '1px solid #334155',
-  },
-  headerLeft: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-  },
-  logo: {
-    fontSize: '24px',
-  },
-  title: {
-    fontSize: '16px',
-    fontWeight: 600,
-    color: '#f1f5f9',
-  },
-  addBtn: {
-    background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
-    border: 'none',
-    borderRadius: '8px',
-    padding: '6px 10px',
-    fontSize: '14px',
-    cursor: 'pointer',
-    transition: 'transform 0.15s',
-  },
-  content: {
-    flex: 1,
-    overflow: 'auto',
-    padding: '8px',
-  },
-  loading: {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100%',
-    color: '#94a3b8',
-  },
-  empty: {
-    display: 'flex',
-    flexDirection: 'column',
-    alignItems: 'center',
-    justifyContent: 'center',
-    height: '100%',
-    color: '#64748b',
-    textAlign: 'center',
-    padding: '20px',
-    gap: '12px',
-  },
-  createBtn: {
-    background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
-    border: 'none',
-    borderRadius: '8px',
-    padding: '10px 20px',
-    color: '#fff',
-    fontSize: '13px',
-    fontWeight: 500,
-    cursor: 'pointer',
-  },
-  success: {
-    margin: '8px 16px',
-    padding: '8px 12px',
-    background: 'rgba(34, 197, 94, 0.2)',
-    border: '1px solid #22c55e',
-    borderRadius: '6px',
-    color: '#86efac',
-    fontSize: '12px',
-  },
-  error: {
-    margin: '8px 16px',
-    padding: '8px 12px',
-    background: 'rgba(239, 68, 68, 0.2)',
-    border: '1px solid #ef4444',
-    borderRadius: '6px',
-    color: '#fca5a5',
-    fontSize: '12px',
-  },
-  footer: {
-    display: 'flex',
-    justifyContent: 'center',
-    gap: '16px',
-    padding: '12px',
-    borderTop: '1px solid #334155',
-    background: '#0f172a',
-  },
-  hint: {
-    fontSize: '11px',
-    color: '#64748b',
-  },
-};

@@ -54,17 +54,18 @@ export function SyncStatus() {
   };
 
   return (
-    <div className="flex items-center justify-between border-t border-slate-800 bg-slate-900/50 px-4 py-2 text-[10px]">
+    <div className="flex items-center justify-between border-t border-border bg-muted/30 px-4 py-2 text-[10px] backdrop-blur-sm">
       <div className="flex items-center gap-2">
-        <span className={`h-1.5 w-1.5 rounded-full ${isOffline ? 'bg-red-500' : 'bg-green-500'}`} />
-        <span className="text-slate-400">
+        <span className={`h-1.5 w-1.5 rounded-full shadow-sm ${isOffline ? 'bg-destructive shadow-destructive/50' : 'bg-green-500 shadow-green-500/50'}`} />
+        <span className="text-muted-foreground font-medium">
           {isOffline ? 'Offline Mode' : lastSync ? `Last synced: ${getTimeAgo(lastSync)}` : 'Wait for sync...'}
         </span>
       </div>
       <button 
         onClick={handleManualSync}
         disabled={isSyncing || isOffline}
-        className={`hover:text-blue-400 transition-colors ${isSyncing ? 'animate-spin' : ''}`}
+        className={`text-muted-foreground hover:text-primary transition-colors ${isSyncing ? 'animate-spin' : ''}`}
+        title="Sync now"
       >
         {isSyncing ? '⌛' : '🔄'}
       </button>

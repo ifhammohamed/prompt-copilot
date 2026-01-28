@@ -3,20 +3,30 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "node esbuild.config.js --watch",
-    "build": "node esbuild.config.js",
+    "build:css": "tailwindcss -i ./src/index.css -o ./dist/style.css",
+    "dev": "concurrently \"npm run build:css -- --watch\" \"node esbuild.config.js --watch\"",
+    "build": "npm run build:css && node esbuild.config.js",
     "clean": "rimraf dist"
   },
   "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.563.0",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "sonner": "^2.0.7",
+    "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.268",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
+    "autoprefixer": "^10.4.23",
+    "concurrently": "^9.2.1",
     "esbuild": "^0.21.0",
+    "postcss": "^8.5.6",
     "rimraf": "^5.0.0",
+    "tailwindcss": "^4.1.18",
     "typescript": "^5.4.0"
   }
 }
