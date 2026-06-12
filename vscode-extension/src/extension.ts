@@ -23,12 +23,6 @@ export function activate(context: vscode.ExtensionContext) {
 
     // Command: Insert Prompt
     let insertCommand = vscode.commands.registerCommand('prompt-copilot.insert', async (prompt: Prompt) => {
-        const editor = vscode.window.activeTextEditor;
-        if (!editor) {
-            vscode.window.showErrorMessage('Open a text file to insert the prompt.');
-            return;
-        }
-
         let content = prompt.content;
 
         // Detect variables: {{variable_name}}
@@ -61,12 +55,26 @@ export function activate(context: vscode.ExtensionContext) {
             });
         }
 
-        // Insert into editor
-        editor.edit(editBuilder => {
-            editBuilder.insert(editor.selection.active, content);
-        });
+        const editor = vscode.window.activeTextEditor;
         
-        vscode.window.showInformationMessage(`Inserted: ${prompt.title}`);
+        if (editor) {
+            // Insert into active editor
+            editor.edit(editBuilder => {
+                editBuilder.insert(editor.selection.active, content);
+            });
+            vscode.window.showInformationMessage(`Inserted: ${prompt.title}`);
+        } else {
+            // Fallback: Copy to clipboard if no active editor (e.g. Chat window)
+            await vscode.env.clipboard.writeText(content);
+            
+            // Attempt to trigger paste action (works in some contexts like search/chat if focused)
+            try {
+                await vscode.commands.executeCommand('editor.action.clipboardPasteAction');
+                vscode.window.showInformationMessage(`Prompt pasted: ${prompt.title}`);
+            } catch (error) {
+                vscode.window.showInformationMessage(`Prompt copied to clipboard: ${prompt.title}`);
+            }
+        }
     });
 
     // Command: Configure

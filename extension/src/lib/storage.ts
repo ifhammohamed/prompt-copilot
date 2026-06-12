@@ -8,6 +8,7 @@ const STORAGE_KEYS = {
   CACHED_CATEGORIES: 'cached_categories',
   USER_PREFERENCES: 'user_preferences',
   LAST_SYNC: 'last_sync',
+  THEME: 'theme',
 } as const;
 
 type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];

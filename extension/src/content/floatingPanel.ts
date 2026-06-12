@@ -13,8 +13,8 @@ let isDockedLeft = false;
 let isDockedRight = false;
 
 // Panel dimensions
-const PANEL_WIDTH = 400;
-const PANEL_HEIGHT = 500;
+const PANEL_WIDTH = 402;
+const PANEL_HEIGHT = 543;
 const DOCK_THRESHOLD = 50;
 
 /**
@@ -60,27 +60,48 @@ export function toggleFloatingPanel(): void {
 export function createFAB(): void {
   if (fab) return;
 
+  // Inject animations
+  const style = document.createElement('style');
+  style.innerHTML = `
+    @keyframes fab-pulse {
+      0% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4); }
+      70% { box-shadow: 0 0 0 10px rgba(14, 165, 233, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(14, 165, 233, 0); }
+    }
+    @keyframes fab-float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+      100% { transform: translateY(0px); }
+    }
+  `;
+  document.head.appendChild(style);
+
   fab = document.createElement('div');
   fab.id = 'prompt-copilot-fab';
-  fab.innerHTML = '📋';
+  // Use a Sparkles icon for "AI/Magic" feel
+  fab.innerHTML = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: white;">
+      <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962l6.135-1.583A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0l1.581 6.135a2 2 0 0 0 1.437 1.437l6.135 1.583a.5.5 0 0 1 0 .962l-6.135 1.582c-.75.193-1.244.688-1.437 1.437L12.5 21.5a.5.5 0 0 1-.963 0l-1.582-6.135zM20 3v4M22 5h-4M4 17v2M5 18H3"/>
+    </svg>
+  `;
   
   Object.assign(fab.style, {
     position: 'fixed',
-    bottom: '100px',
-    right: '20px',
-    width: '48px',
-    height: '48px',
-    borderRadius: '50%',
-    background: 'linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%)',
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)',
+    bottom: '30px',
+    right: '30px',
+    width: '40px',
+    height: '40px',
+    borderRadius: '20px', // Perfect circle
+    background: '#0ea5e9', // Sky 500
+    boxShadow: '0 4px 12px -2px rgba(14, 165, 233, 0.5), 0 2px 4px -1px rgba(0, 0, 0, 0.1)', // Tighter shadow
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'center',
-    fontSize: '24px',
     cursor: 'pointer',
-    zIndex: '2147483646', // Just below the panel
-    transition: 'transform 0.2s, opacity 0.2s',
+    zIndex: '2147483646',
+    transition: 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
     userSelect: 'none',
+    animation: 'fab-float 3s ease-in-out infinite',
   });
 
   document.body.appendChild(fab);
@@ -93,7 +114,10 @@ export function createFAB(): void {
     const rect = fab!.getBoundingClientRect();
     dragOffset.x = e.clientX - rect.left;
     dragOffset.y = e.clientY - rect.top;
+    
     fab!.style.transition = 'none';
+    fab!.style.animation = 'none';
+    fab!.style.transform = 'scale(0.9)'; // Deeper press
   });
 
   document.addEventListener('mousemove', (e) => {
@@ -103,8 +127,8 @@ export function createFAB(): void {
     let y = e.clientY - dragOffset.y;
     
     // Bounds check
-    x = Math.max(10, Math.min(window.innerWidth - 58, x));
-    y = Math.max(10, Math.min(window.innerHeight - 58, y));
+    x = Math.max(10, Math.min(window.innerWidth - 50, x));
+    y = Math.max(10, Math.min(window.innerHeight - 50, y));
     
     fab.style.left = x + 'px';
     fab.style.top = y + 'px';
@@ -115,7 +139,9 @@ export function createFAB(): void {
   document.addEventListener('mouseup', () => {
     if (!isDraggingFAB || !fab) return;
     isDraggingFAB = false;
-    fab.style.transition = 'transform 0.2s, opacity 0.2s';
+    fab.style.transition = 'all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)';
+    fab.style.animation = 'fab-float 3s ease-in-out infinite'; // Resume floating
+    fab.style.transform = 'scale(1)';
     
     // If it was a short click (not a drag), toggle panel
     if (Date.now() - startTime < 200) {
@@ -125,10 +151,16 @@ export function createFAB(): void {
 
   // Hover effect
   fab.addEventListener('mouseenter', () => {
-    fab!.style.transform = 'scale(1.1)';
+    if (!isDraggingFAB) {
+      fab!.style.transform = 'scale(1.1) translateY(-2px)';
+      fab!.style.boxShadow = '0 12px 20px -4px rgba(14, 165, 233, 0.6), 0 8px 12px -4px rgba(0, 0, 0, 0.2)';
+    }
   });
   fab.addEventListener('mouseleave', () => {
-    fab!.style.transform = 'scale(1)';
+    if (!isDraggingFAB) {
+      fab!.style.transform = 'scale(1)';
+      fab!.style.boxShadow = '0 8px 16px -4px rgba(14, 165, 233, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.1)';
+    }
   });
 }
 

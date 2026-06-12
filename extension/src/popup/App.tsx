@@ -103,7 +103,7 @@ export default function App() {
       <Toaster position="bottom-center" theme={theme} />
       
       {/* Header */}
-      <div className="flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-10 transition-colors duration-300">
+      <div className="flex items-center justify-between p-2 border-b border-border bg-card/50 backdrop-blur-md sticky top-0 z-10 transition-colors duration-300">
         <div className="flex items-center gap-3">
           <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-gradient-to-br from-primary-500 to-accent-500 shadow-lg glow-primary text-lg">
             📋
@@ -131,7 +131,7 @@ export default function App() {
       </div>
 
       {/* Search */}
-      <div className="p-4 pb-2">
+      <div className="p-2 pb-2">
         <SearchBar 
           value={search} 
           onChange={setSearch} 
@@ -140,7 +140,7 @@ export default function App() {
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto px-4 py-2 custom-scrollbar">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden px-2 py-2 custom-scrollbar">
         {loading ? (
           <div className="flex flex-col items-center justify-center h-full text-muted-foreground gap-2">
             <Loader2 className="w-6 h-6 animate-spin text-primary-500" />
@@ -173,7 +173,7 @@ export default function App() {
       </div>
 
       {/* Footer */}
-      <div className="flex justify-center gap-4 p-3 border-t border-border bg-muted/30 text-[10px] text-muted-foreground font-medium">
+      <div className="flex justify-center gap-4 p-2 border-t border-border bg-muted/30 text-[10px] text-muted-foreground font-medium">
         <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 rounded bg-muted border border-border">↑↓</span> Navigate</span>
         <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 rounded bg-muted border border-border">↵</span> Insert</span>
         <span className="flex items-center gap-1"><span className="px-1.5 py-0.5 rounded bg-muted border border-border">Esc</span> Close</span>

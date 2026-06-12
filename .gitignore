@@ -53,3 +53,6 @@ vscode-extension/out/
 # Logs
 logs/
 *.log
+
+.agent/*
+.agents/*
